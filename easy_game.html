@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ping Pong Game</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #001028, #00305F, #001F3F);
+            background-size: cover;
+            color: white;
+        }
+
+        canvas {
+            background: #000000;
+            display: block;
+            margin: 30px auto;
+            border: 3px solid #00FFFF;
+            box-shadow: 0 0 20px #00FFFF;
+        }
+
+        h1 {
+            text-shadow: 0 0 10px rgb(4, 18, 96);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 40px;
+            margin-top: 20px;
+        }
+
+        .controls div h1 {
+            color: #00E5FF;
+            text-shadow: 0 0 10px #00E5FF;
+        }
+
+        .controls p {
+            font-size: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <center>
+        <h1 style="color: cyan;">THIS IS A TIME KILLER</h1><br>
+        <h2 style="color: #FFD700;">Controls :</h2>
+    </center>
+
+    <div class="controls">
+        <div>
+            <h1>Left-hand :</h1>
+            <p>W - UP</p>
+            <p>A - DOWN</p>
+        </div>
+
+        <div style="text-align: right;">
+            <h1>Right-hand :</h1>
+            <p>Up - Up Arrow</p>
+            <p>Down - Down Arrow</p>
+        </div>
+    </div>
+
+    <canvas id="board" width="1500" height="740"></canvas>
+
+    <script>
+        var canvas = document.getElementById("board");
+        var ctx = canvas.getContext("2d");
+
+        var x = canvas.width / 2;
+        var y = canvas.height / 2;
+        var dx = 4;
+        var dy = -4;
+        var ballRadius = 10;
+
+        var leftUpPressed = false;
+        var leftDownPressed = false;
+        var rightUpPressed = false;
+        var rightDownPressed = false;
+
+        document.addEventListener("keydown", DownHandler, false);
+        document.addEventListener("keyup", UpHandler, false);
+
+        function DownHandler(e) {
+            if (e.keyCode == 87) leftUpPressed = true;
+            else if (e.keyCode == 65) leftDownPressed = true;
+            if (e.keyCode == 38) rightUpPressed = true;
+            else if (e.keyCode == 40) rightDownPressed = true;
+        }
+
+        function UpHandler(e) {
+            if (e.keyCode == 87) leftUpPressed = false;
+            else if (e.keyCode == 65) leftDownPressed = false;
+            if (e.keyCode == 38) rightUpPressed = false;
+            else if (e.keyCode == 40) rightDownPressed = false;
+        }
+
+        function Ball() {
+            ctx.beginPath();
+            ctx.arc(x, y, ballRadius, 0, Math.PI * 2);
+            ctx.fillStyle = "yellow";
+            ctx.shadowColor = "yellow";
+            ctx.shadowBlur = 20;
+            ctx.fill();
+            ctx.closePath();
+            ctx.shadowBlur = 0;
+        }
+
+        var leftScore = 0;
+        var rightScore = 0;
+
+        function Scores() {
+            ctx.font = "80px Arial";
+            ctx.fillStyle = "white";
+            ctx.shadowColor = "white";
+            ctx.shadowBlur = 10;
+            ctx.fillText(leftScore, canvas.width / 2 - 80, 80);
+            ctx.fillText(rightScore, canvas.width / 2 + 40, 80);
+            ctx.shadowBlur = 0;
+        }
+
+        function collisionsWithLeftPaddle() {
+            if (x - ballRadius <= 15) {
+                if (y > l_PaddleY && y < l_PaddleY + l_PaddleHeight) {
+                    dx = -dx;
+                } else if (x - ballRadius <= 0) {
+                    rightScore++;
+                    resetBall();
+                }
+            }
+        }
+
+        function collisionsWithRightPaddle() {
+            if (x + ballRadius >= canvas.width - 15) {
+                if (y > r_PaddleY && y < r_PaddleY + r_PaddleHeight) {
+                    dx = -dx;
+                } else if (x + ballRadius >= canvas.width) {
+                    leftScore++;
+                    resetBall();
+                }
+            }
+        }
+
+        function computeCollisions() {
+            collisionsWithLeftPaddle();
+            collisionsWithRightPaddle();
+
+            if (y - ballRadius <= 0 || y + ballRadius >= canvas.height) {
+                dy = -dy;
+            }
+        }
+
+        function resetBall() {
+            x = canvas.width / 2;
+            y = canvas.height / 2;
+            dx = -dx;
+            dy = -dy;
+        }
+
+        var l_PaddleHeight = 200;
+        var l_PaddleWidth = 12;
+        var l_PaddleX = 5;
+        var l_PaddleY = canvas.height / 2 - l_PaddleHeight / 2;
+
+        function drawLeftPaddle() {
+            ctx.beginPath();
+            ctx.rect(l_PaddleX, l_PaddleY, l_PaddleWidth, l_PaddleHeight);
+            ctx.fillStyle = "#00FFFF";
+            ctx.shadowColor = "#00FFFF";
+            ctx.shadowBlur = 20;
+            ctx.fill();
+            ctx.closePath();
+            ctx.shadowBlur = 0;
+
+            if (leftDownPressed && l_PaddleY < canvas.height - l_PaddleHeight) l_PaddleY += 7;
+            else if (leftUpPressed && l_PaddleY > 0) l_PaddleY -= 7;
+        }
+
+        var r_PaddleHeight = 200;
+        var r_PaddleWidth = 12;
+        var r_PaddleX = canvas.width - (r_PaddleWidth + 5);
+        var r_PaddleY = canvas.height / 2 - r_PaddleHeight / 2;
+
+        function drawRightPaddle() {
+            ctx.beginPath();
+            ctx.rect(r_PaddleX, r_PaddleY, r_PaddleWidth, r_PaddleHeight);
+            ctx.fillStyle = "#00FFFF";
+            ctx.shadowColor = "#00FFFF";
+            ctx.shadowBlur = 20;
+            ctx.fill();
+            ctx.closePath();
+            ctx.shadowBlur = 0;
+
+            if (rightDownPressed && r_PaddleY < canvas.height - r_PaddleHeight) r_PaddleY += 7;
+            else if (rightUpPressed && r_PaddleY > 0) r_PaddleY -= 7;
+        }
+
+        function Scene() {
+            ctx.beginPath();
+            ctx.rect(canvas.width / 2 - 2, 0, 4, canvas.height);
+            ctx.fillStyle = "magenta";
+            ctx.shadowColor = "magenta";
+            ctx.shadowBlur = 20;
+            ctx.fill();
+            ctx.closePath();
+            ctx.shadowBlur = 0;
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            Scores();
+            Scene();
+            drawLeftPaddle();
+            drawRightPaddle();
+            Ball();
+
+            computeCollisions();
+
+            x += dx;
+            y += dy;
+        }
+
+        setInterval(draw, 10);
+    </script>
+
+</body>
+</html>
